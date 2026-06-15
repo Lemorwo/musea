@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Musea — Historia del Arte</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F9F7F2;
+  --cream-dark: #F0EDE4;
+  --stone: #E8E4DB;
+  --stone-mid: #C8C3B8;
+  --text-primary: #1C1A17;
+  --text-secondary: #6B6560;
+  --text-hint: #9E9890;
+  --accent: #4A3F2F;
+  --accent-light: #EDE8DF;
+  --gold: #8B7355;
+  --gold-light: #F5EFE4;
+  --correct-bg: #EAF3DE;
+  --correct-text: #2A5010;
+  --correct-border: #7BAD3E;
+  --wrong-bg: #FAEAEA;
+  --wrong-text: #7A1F1F;
+  --wrong-border: #C94545;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--cream);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+.app { max-width: 700px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* HOME */
+.home-header { text-align: center; margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--stone); }
+.home-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -1px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.home-header p { font-size: 15px; color: var(--text-secondary); letter-spacing: 0.02em; }
+
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 2.5rem; }
+.stat { background: white; border: 1px solid var(--stone); border-radius: 12px; padding: 1.1rem; text-align: center; }
+.stat-val { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 600; color: var(--accent); line-height: 1; }
+.stat-lbl { font-size: 11px; color: var(--text-hint); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.07em; }
+
+.section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-hint);
+  margin-bottom: 1rem;
+}
+
+.salas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 2.5rem; }
+.sala-card {
+  background: white;
+  border: 1px solid var(--stone);
+  border-radius: 14px;
+  padding: 1.4rem;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.sala-card:hover:not(.locked) {
+  border-color: var(--gold);
+  box-shadow: 0 4px 20px rgba(74,63,47,0.07);
+}
+.sala-card.locked { opacity: 0.4; cursor: default; }
+.sala-era {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+.sala-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: var(--text-primary); margin-bottom: 5px; line-height: 1.2; }
+.sala-card p { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
+.sala-meta { margin-top: 12px; font-size: 11px; color: var(--text-hint); display: flex; align-items: center; gap: 6px; }
+.sala-meta::before { content: ''; display: inline-block; width: 16px; height: 1px; background: var(--stone-mid); }
+.lock-badge { position: absolute; top: 14px; right: 14px; font-size: 13px; opacity: 0.5; }
+.coming { font-size: 10px; background: var(--gold-light); color: var(--gold); padding: 2px 8px; border-radius: 20px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+.ranking-wrap { background: white; border: 1px solid var(--stone); border-radius: 14px; overflow: hidden; }
+.ranking-row { display: flex; align-items: center; gap: 14px; padding: 0.85rem 1.2rem; border-bottom: 1px solid var(--cream-dark); font-size: 14px; }
+.ranking-row:last-child { border-bottom: none; }
+.ranking-row.me { background: var(--gold-light); }
+.rank-pos { width: 18px; font-size: 12px; color: var(--text-hint); font-weight: 500; }
+.rank-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--accent-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 500; color: var(--accent); flex-shrink: 0;
+}
+.rank-name { flex: 1; color: var(--text-primary); }
+.rank-pts { font-weight: 500; color: var(--gold); font-size: 13px; }
+
+/* QUIZ */
+.quiz-header { display: flex; align-items: center; gap: 14px; margin-bottom: 1.75rem; }
+.back-btn {
+  background: white;
+  border: 1px solid var(--stone);
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+.back-btn:hover { background: var(--cream-dark); }
+.quiz-sala-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: var(--text-primary); }
+.quiz-sala-period { font-size: 12px; color: var(--text-hint); }
+
+.difficulty-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.diff-badge {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.diff-1 { background: #EAF3DE; color: #2A5010; }
+.diff-2 { background: #FFF3E0; color: #7A3D00; }
+.diff-3 { background: #FAEAEA; color: #7A1F1F; }
+
+.prog-bg { height: 3px; background: var(--stone); border-radius: 2px; margin-bottom: 1.5rem; }
+.prog-fill { height: 3px; background: var(--gold); border-radius: 2px; transition: width 0.4s ease; }
+
+.qmeta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+.qnum { font-size: 12px; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.07em; }
+.qpts { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; color: var(--accent); }
+
+.q-card { background: white; border: 1px solid var(--stone); border-radius: 16px; overflow: hidden; margin-bottom: 1.25rem; }
+.q-img-wrap { position: relative; width: 100%; height: 240px; background: var(--cream-dark); overflow: hidden; }
+.q-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.3s; }
+.q-img.loading { opacity: 0; }
+.q-img-ph { width: 100%; height: 240px; background: var(--cream-dark); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; }
+.q-img-ph span { font-size: 11px; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.08em; }
+.q-credit { font-size: 10.5px; color: var(--text-hint); padding: 6px 16px; background: var(--cream); border-bottom: 1px solid var(--cream-dark); letter-spacing: 0.01em; }
+.q-body { padding: 1.4rem; }
+.q-tipo { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); font-weight: 500; margin-bottom: 8px; }
+.q-text { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 500; color: var(--text-primary); line-height: 1.35; margin-bottom: 4px; }
+.q-sub { font-size: 13px; color: var(--text-secondary); font-style: italic; }
+
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+.opt {
+  background: white;
+  border: 1px solid var(--stone);
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.45;
+  font-family: 'Inter', sans-serif;
+  transition: background 0.15s, border-color 0.15s;
+}
+.opt:hover:not(:disabled) { background: var(--cream-dark); border-color: var(--stone-mid); }
+.opt.correct { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct-text); font-weight: 500; }
+.opt.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong-text); }
+.opt:disabled { cursor: default; }
+
+.feedback-box {
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.25rem;
+  font-size: 14px;
+  line-height: 1.6;
+  display: none;
+  border-left: 3px solid transparent;
+}
+.feedback-box.correct { background: var(--correct-bg); color: var(--correct-text); border-color: var(--correct-border); display: block; }
+.feedback-box.wrong { background: var(--wrong-bg); color: var(--wrong-text); border-color: var(--wrong-border); display: block; }
+.feedback-box strong { font-weight: 500; display: block; margin-bottom: 4px; }
+
+.nav-row { display: flex; justify-content: flex-end; }
+.next-btn {
+  background: var(--accent);
+  color: #F9F5EE;
+  border: none;
+  border-radius: 12px;
+  padding: 0.8rem 2rem;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+  transition: background 0.15s;
+}
+.next-btn:hover { background: #2E2418; }
+.next-btn:disabled { background: var(--stone); color: var(--text-hint); cursor: default; }
+
+/* RESULT */
+.result-card { background: white; border: 1px solid var(--stone); border-radius: 18px; padding: 3rem 2rem; text-align: center; }
+.result-sala { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-hint); margin-bottom: 0.5rem; }
+.result-score {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 72px;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+  margin: 1rem 0 0.25rem;
+}
+.result-total { font-size: 16px; color: var(--text-hint); margin-bottom: 0.5rem; }
+.result-msg { font-size: 15px; color: var(--text-secondary); margin-bottom: 2rem; line-height: 1.6; }
+.result-divider { width: 40px; height: 1px; background: var(--stone-mid); margin: 1.5rem auto; }
+.result-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn-primary { background: var(--accent); color: #F9F5EE; border: none; border-radius: 12px; padding: 0.8rem 2rem; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.15s; }
+.btn-primary:hover { background: #2E2418; }
+.btn-secondary { background: white; border: 1px solid var(--stone); border-radius: 12px; padding: 0.8rem 2rem; font-size: 14px; color: var(--text-primary); cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.15s; }
+.btn-secondary:hover { background: var(--cream-dark); }
+
+@media(max-width:500px){
+  .salas-grid,.opts{grid-template-columns:1fr;}
+  .home-header h1{font-size:40px;}
+  .stats-row{gap:8px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div id="home" class="screen active">
+    <div class="home-header">
+      <h1>Musea</h1>
+      <p>Un recorrido por la historia del arte a través del juego</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><div class="stat-val" id="stat-pts">0</div><div class="stat-lbl">Puntos</div></div>
+      <div class="stat"><div class="stat-val" id="stat-tests">0</div><div class="stat-lbl">Tests</div></div>
+      <div class="stat"><div class="stat-val" id="stat-pct">—</div><div class="stat-lbl">Aciertos</div></div>
+    </div>
+
+    <div class="section-label" style="margin-bottom:1rem;">Salas</div>
+    <div class="salas-grid">
+      <div class="sala-card" onclick="startSala(0)">
+        <div class="sala-era">S. V a.C. — S. V d.C.</div>
+        <h3>Grecia y Roma</h3>
+        <p>Escultura, arquitectura y los orígenes del arte occidental</p>
+        <div class="sala-meta">10 preguntas</div>
+      </div>
+      <div class="sala-card" onclick="startSala(1)">
+        <div class="sala-era">S. V — S. XIV</div>
+        <h3>Arte Medieval</h3>
+        <p>Iconografía cristiana, catedrales góticas y manuscritos iluminados</p>
+        <div class="sala-meta">10 preguntas</div>
+      </div>
+      <div class="sala-card" onclick="startSala(2)">
+        <div class="sala-era">S. XV — XVI</div>
+        <h3>Renacimiento</h3>
+        <p>Da Vinci, Miguel Ángel, Rafael y el redescubrimiento de la Antigüedad</p>
+        <div class="sala-meta">10 preguntas</div>
+      </div>
+      <div class="sala-card" onclick="startSala(3)">
+        <div class="sala-era">S. XVII — XVIII</div>
+        <h3>Barroco</h3>
+        <p>Velázquez, Caravaggio y el arte al servicio del poder y la fe</p>
+        <div class="sala-meta">10 preguntas</div>
+      </div>
+      <div class="sala-card locked">
+        <div class="lock-badge">🔒</div>
+        <div class="sala-era">S. XIX</div>
+        <h3>Impresionismo</h3>
+        <p>Monet, Renoir y la revolución de la luz y el color</p>
+        <div class="sala-meta"><span class="coming">Próximamente</span></div>
+      </div>
+      <div class="sala-card locked">
+        <div class="lock-badge">🔒</div>
+        <div class="sala-era">S. XX</div>
+        <h3>Vanguardias</h3>
+        <p>Cubismo, Surrealismo, Expresionismo y arte moderno</p>
+        <div class="sala-meta"><span class="coming">Próximamente</span></div>
+      </div>
+    </div>
+
+    <div class="section-label">Ranking global</div>
+    <div class="ranking-wrap">
+      <div class="ranking-row"><div class="rank-pos">1</div><div class="rank-avatar">MA</div><div class="rank-name">María A.</div><div class="rank-pts">840 pts</div></div>
+      <div class="ranking-row"><div class="rank-pos">2</div><div class="rank-avatar">JL</div><div class="rank-name">Javier L.</div><div class="rank-pts">720 pts</div></div>
+      <div class="ranking-row"><div class="rank-pos">3</div><div class="rank-avatar">SR</div><div class="rank-name">Sofía R.</div><div class="rank-pts">680 pts</div></div>
+      <div class="ranking-row me"><div class="rank-pos">—</div><div class="rank-avatar" style="background:var(--accent);color:#F9F5EE;">Tú</div><div class="rank-name" style="color:var(--accent);font-weight:500;">Tú</div><div class="rank-pts" id="my-rank-pts">0 pts</div></div>
+    </div>
+  </div>
+
+  <div id="quiz" class="screen">
+    <div class="quiz-header">
+      <button class="back-btn" onclick="goHome()">← Salas</button>
+      <div>
+        <div class="quiz-sala-title" id="q-sala-title"></div>
+        <div class="quiz-sala-period" id="q-sala-period"></div>
+      </div>
+    </div>
+    <div class="prog-bg"><div class="prog-fill" id="q-prog" style="width:0%"></div></div>
+    <div class="difficulty-row">
+      <span class="qnum" id="q-num">Pregunta 1 de 10</span>
+      <span class="diff-badge" id="q-diff"></span>
+    </div>
+    <div class="qmeta">
+      <span></span>
+      <span class="qpts" id="q-pts">0 pts</span>
+    </div>
+    <div class="q-card">
+      <div id="q-img-wrap" class="q-img-wrap" style="display:none">
+        <img id="q-img" class="q-img loading" src="" alt="Obra de arte" onload="this.classList.remove('loading')" />
+      </div>
+      <div id="q-img-ph" class="q-img-ph" style="display:none">
+        <span>Sin imagen</span>
+      </div>
+      <div id="q-credit" class="q-credit" style="display:none"></div>
+      <div class="q-body">
+        <div class="q-tipo" id="q-tipo"></div>
+        <div class="q-text" id="q-text"></div>
+        <div class="q-sub" id="q-sub"></div>
+      </div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback-box" id="feedback"></div>
+    <div class="nav-row">
+      <button class="next-btn" id="next-btn" disabled onclick="nextQ()">Siguiente →</button>
+    </div>
+  </div>
+
+  <div id="result" class="screen">
+    <div class="result-card">
+      <div class="result-sala" id="r-sala"></div>
+      <div class="result-score" id="r-score"></div>
+      <div class="result-total" id="r-total"></div>
+      <div class="result-divider"></div>
+      <div class="result-msg" id="r-msg"></div>
+      <div class="result-btns">
+        <button class="btn-secondary" onclick="replaySala()">Repetir sala</button>
+        <button class="btn-primary" onclick="goHome()">Ver ranking</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+const DIFF = {1:'Fácil', 2:'Intermedio', 3:'Difícil'};
+const DIFF_CLASS = {1:'diff-1', 2:'diff-2', 3:'diff-3'};
+
+const salas = [
+  {
+    nombre:'Grecia y Roma', periodo:'S. V a.C. — S. V d.C.',
+    preguntas:[
+      {d:1, tipo:'¿Qué edificio es?', texto:'¿Cómo se llama el templo romano considerado el mejor conservado de la Antigüedad?', sub:'Construido hacia el 125 d.C. por el emperador Adriano', wiki:'Pantheon_Rome_2014.jpg', credito:'Panteón de Agripa, Roma', opts:['Coliseo','Foro de Trajano','Panteón de Agripa','Basílica de Majencio'], c:2, exp:'El Panteón de Agripa, reconstruido por Adriano hacia el 125 d.C., es el edificio romano mejor conservado. Su cúpula con óculo central fue la mayor del mundo durante más de un milenio.'},
+      {d:1, tipo:'¿A qué orden pertenece?', texto:'¿En qué orden arquitectónico está construido el Partenón de Atenas?', sub:'Construido entre 447 y 432 a.C.', wiki:'The_Parthenon_in_Athens.jpg', credito:'Acrópolis de Atenas', opts:['Jónico','Dórico','Corintio','Compuesto'], c:1, exp:'El Partenón es el ejemplo más representativo del orden dórico, caracterizado por columnas sin base, capiteles simples y un friso decorado con triglifos y metopas.'},
+      {d:1, tipo:'¿A qué civilización pertenece?', texto:'¿Qué civilización construyó el Erecteion, con sus famosas columnas en forma de figura femenina?', sub:'Acrópolis de Atenas, 421-406 a.C.', wiki:'Erechtheum_caryatids_-_Athens_-_May_2009.jpg', credito:'Erecteion, Acrópolis de Atenas', opts:['Romana','Egipcia','Griega','Persa'], c:2, exp:'El Erecteion es un templo griego de la Acrópolis construido entre 421 y 406 a.C. Sus célebres cariátides son columnas con forma de figura femenina que sostienen el techo del pórtico sur.'},
+      {d:2, tipo:'¿Quién lo creó?', texto:'¿Quién esculpió el Doríforo, considerado el canon de proporciones del cuerpo humano en la Grecia clásica?', sub:'Original en bronce, c. 450-440 a.C. Solo conservamos copias romanas', wiki:'Doryphoros_MAN_Napoli_Inv6011.jpg', credito:'Copia romana — Museo Arqueológico Nacional de Nápoles', opts:['Fidias','Mirón','Policleto','Lisipo'], c:2, exp:'El Doríforo fue esculpido por Policleto hacia el 450-440 a.C. codificando su canon de proporciones ideales del cuerpo humano. El original en bronce se perdió; solo conservamos copias romanas en mármol.'},
+      {d:2, tipo:'¿De qué periodo es?', texto:'¿A qué periodo del arte griego pertenece el grupo escultórico del Laocoonte?', sub:'Hallado en Roma en 1506', wiki:'Laocoon_and_His_Sons.jpg', credito:'Museos Vaticanos, Roma', opts:['Arcaico','Clásico','Helenístico','Romano tardío'], c:2, exp:'El Laocoonte es una obra del periodo helenístico (c. 200-50 a.C.), caracterizado por su expresividad dramática y movimiento dinámico, rasgos definitivos de esta etapa del arte griego.'},
+      {d:2, tipo:'¿Quién lo creó?', texto:'¿Quién esculpió la Venus de Milo?', sub:'Hallada en la isla de Milos en 1820', wiki:'Aphrodite_of_Melos.jpg', credito:'Museo del Louvre, París', opts:['Fidias','Policleto','Alexandros de Antioquía','Praxíteles'], c:2, exp:'La Venus de Milo fue esculpida por Alexandros de Antioquía hacia el 100 a.C. Representa a Afrodita, diosa del amor, y es uno de los ejemplos más célebres del arte helenístico.'},
+      {d:3, tipo:'¿Cuál NO es romana?', texto:'¿Cuál de estas obras es griega, no romana?', sub:'Una no pertenece al arte romano', wiki:null, opts:['El Ara Pacis','El Coliseo','El Discóbolo de Mirón','La Columna de Trajano'], c:2, exp:'El Discóbolo de Mirón (c. 450 a.C.) es una escultura griega del periodo clásico. Las otras tres son obras romanas: el Ara Pacis, el Coliseo y la Columna de Trajano.'},
+      {d:3, tipo:'¿Qué representa?', texto:'¿Qué victoria conmemora la Victoria de Samotracia?', sub:'Escultura helenística, c. 190 a.C. Museo del Louvre', wiki:'Nike_of_Samothrake_Louvre_Ma2369_n4.jpg', credito:'Museo del Louvre, París', opts:['La batalla de Maratón','Una victoria naval, probablemente rodiana','La conquista de Persia','Los Juegos Olímpicos'], c:1, exp:'La Victoria de Samotracia (c. 190 a.C.) fue creada probablemente para conmemorar una victoria naval rodia. Representa a la diosa Niké posando en la proa de un barco, con las alas desplegadas.'},
+      {d:3, tipo:'¿Qué técnica es?', texto:'¿Cómo se llama esta técnica pictórica romana que forma imágenes con teselas de vidrio, piedra o cerámica?', sub:'Muy usada en suelos y paredes de villas romanas', wiki:'AlexanderMosaic.jpg', credito:'Mosaico de Alejandro — Museo Arqueológico de Nápoles', opts:['Fresco','Encáustica','Mosaico','Temple'], c:2, exp:'El mosaico fue una de las técnicas más características del arte romano. Este mosaico de Alejandro, hallado en Pompeya y datado hacia el 100 a.C., representa la batalla de Isos entre Alejandro Magno y Darío III.'},
+      {d:3, tipo:'¿Qué es esto?', texto:'¿Cómo se llama esta técnica cerámica griega donde el fondo es negro y las figuras conservan el color rojo natural de la arcilla?', sub:'Técnica cerámica ateniense, c. 530-480 a.C.', wiki:'Euphronios_krater_side_A_MET_sarpedon.jpg', credito:'Crátera de Eufronio — Metropolitan Museum, Nueva York', opts:['Figuras negras','Figuras rojas','Cerámica corintia','Lécito de fondo blanco'], c:1, exp:'La cerámica de figuras rojas fue desarrollada en Atenas hacia el 530 a.C.: el fondo se pinta de negro y las figuras conservan el color rojo de la arcilla, permitiendo mayor detalle en los trazos internos.'}
+    ]
+  },
+  {
+    nombre:'Arte Medieval', periodo:'S. V — S. XIV',
+    preguntas:[
+      {d:1, tipo:'¿Qué es esto?', texto:'¿Cómo se llama esta ventana circular decorada con vidrieras, característica del estilo gótico?', sub:'Uno de los elementos arquitectónicos más reconocibles de las catedrales', wiki:'Chartres_-_Cathedrale_Notre-Dame_-_Vitrail_de_la_rose_nord_%28vue_de_pres%29.jpg', credito:'Catedral de Chartres, Francia', opts:['Rosetón','Arco de medio punto','Tímpano','Bóveda de crucería'], c:0, exp:'El rosetón es una ventana circular decorada con vidrieras de colores, uno de los elementos más característicos de la arquitectura gótica. El de Chartres, del siglo XIII, es uno de los más admirados del mundo.'},
+      {d:1, tipo:'¿A qué estilo pertenece?', texto:'¿A qué estilo arquitectónico medieval pertenece la nave central de la Catedral de Santiago de Compostela?', sub:'Iniciada en 1075', wiki:'Catedral_de_Santiago_de_Compostela_-_Interior_(2).jpg', credito:'Catedral de Santiago de Compostela', opts:['Gótico','Románico','Mudéjar','Mozárabe'], c:1, exp:'La catedral de Santiago es un ejemplo magistral del románico: arcos de medio punto, muros gruesos, bóveda de cañón y una sólida monumentalidad característica de este estilo.'},
+      {d:1, tipo:'¿De qué época es?', texto:'¿En qué siglos fue construida principalmente la Alhambra de Granada?', sub:'Palacio nazarí, símbolo del arte hispanomusulmán', wiki:'Alhambra_view_from_Generalife.jpg', credito:'La Alhambra, Granada', opts:['Siglo X','Siglo XI','Siglos XIII-XIV','Siglo XV'], c:2, exp:'La Alhambra fue construida principalmente en los siglos XIII y XIV durante el reino nazarí de Granada. El Palacio de Comares y el Patio de los Leones son sus joyas más representativas.'},
+      {d:2, tipo:'¿Qué técnica es?', texto:'¿Cómo se llama la técnica de pintura sobre tabla con fondo dorado, propia del arte medieval?', sub:'Muy usada entre los siglos XIII y XV', wiki:'Duccio_di_Buoninsegna_-_Maesta_%28front%29_-_WGA06716.jpg', credito:'Duccio di Buoninsegna — Museo dell\'Opera del Duomo, Siena', opts:['Fresco','Temple sobre tabla','Óleo sobre lienzo','Encáustica'], c:1, exp:'El temple sobre tabla con fondo dorado fue la técnica dominante de la pintura medieval. El oro simbolizaba la luz divina. Duccio, Cimabue y el joven Giotto la usaron magistralmente.'},
+      {d:2, tipo:'¿Quién lo pintó?', texto:'¿Quién pintó los frescos de la Capilla Scrovegni en Padua, considerado el primer gran ciclo narrativo del arte occidental?', sub:'Padua, Italia, 1304-1306', wiki:'Giotto_-_Scrovegni_-_-36-_-_Lamentation_(The_Mourning_of_Christ).jpg', credito:'Giotto di Bondone — Capilla Scrovegni, Padua', opts:['Cimabue','Duccio di Buoninsegna','Giotto di Bondone','Fra Angelico'], c:2, exp:'Giotto pintó entre 1304 y 1306 los frescos de la Capilla Scrovegni. Supuso una revolución al introducir figuras con volumen, expresión y narrativa dramática, anticipando el Renacimiento.'},
+      {d:2, tipo:'¿A qué estilo pertenece?', texto:'¿A qué estilo artístico pertenecen los mosaicos de la Basílica de San Vital de Rávena?', sub:'Siglo VI d.C.', wiki:'Meister_von_San_Vitale_in_Ravenna.jpg', credito:'Basílica de San Vital, Rávena', opts:['Románico','Gótico','Bizantino','Carolingio'], c:2, exp:'Los mosaicos de San Vital (526-548 d.C.) son el ejemplo más representativo del arte bizantino en Occidente. Destacan por su fondo dorado, figuras hieráticas y uso del color para expresar la trascendencia divina.'},
+      {d:3, tipo:'¿Cuál NO es gótico?', texto:'¿Cuál de estos edificios NO es de estilo gótico?', sub:'Identifica el estilo que no corresponde', wiki:null, opts:['Catedral de Notre-Dame, París','Catedral de Colonia','Catedral de Burgos','Basílica de San Apolinar, Rávena'], c:3, exp:'La Basílica de San Apolinar de Rávena es de estilo paleocristiano y bizantino (s. VI). Notre-Dame, Colonia y Burgos son ejemplos emblemáticos del gótico europeo.'},
+      {d:3, tipo:'¿Qué es esto?', texto:'¿Cómo se llama este tipo de libro medieval decorado con ilustraciones pintadas a mano?', sub:'Producidos principalmente en scriptoria monásticos', wiki:'Les_Tres_Riches_Heures_du_duc_de_Berry_janvier.jpg', credito:'Très Riches Heures du duc de Berry — Museo Condé, Chantilly', opts:['Incunable','Manuscrito iluminado','Códice romano','Palimpsesto'], c:1, exp:'Los manuscritos iluminados eran libros decorados a mano con miniaturas y adornos en oro y plata. Las Très Riches Heures du duc de Berry (c. 1412-16) son uno de los ejemplos más bellos del gótico tardío.'},
+      {d:3, tipo:'¿Cuál NO es románico?', texto:'¿Cuál de estos elementos arquitectónicos NO es propio del estilo románico?', sub:'Identifica el elemento que no corresponde', wiki:null, opts:['Arco de medio punto','Muro de gran grosor','Arco apuntado u ojival','Torre maciza'], c:2, exp:'El arco apuntado u ojival es el elemento definitorio del gótico, no del románico. El románico se caracteriza por el arco de medio punto, muros gruesos, torres macizas y plantas de cruz latina.'},
+      {d:3, tipo:'¿De qué país es?', texto:'¿En qué país se desarrolló el estilo Mudéjar, fusión única de arte islámico y cristiano?', sub:'Estilo artístico exclusivo de una región europea', wiki:'Sevilla_-_Alcazar_-_Palacio_de_Don_Pedro_-_Fachada.jpg', credito:'Real Alcázar de Sevilla', opts:['Portugal','Francia','Italia','España'], c:3, exp:'El Mudéjar es un estilo exclusivamente español que combina elementos islámicos, románicos y góticos, producido por artesanos musulmanes que vivían en territorios reconquistados por los reinos cristianos.'}
+    ]
+  },
+  {
+    nombre:'Renacimiento', periodo:'S. XV — XVI',
+    preguntas:[
+      {d:1, tipo:'¿Dónde está?', texto:'¿En qué edificio pintó Miguel Ángel La Creación de Adán?', sub:'Roma, 1508-1512', wiki:'Michelangelo_-_Creation_of_Adam_(cropped).jpg', credito:'Miguel Ángel — Capilla Sixtina, Vaticano', opts:['Basílica de San Pedro','Capilla Sixtina','Palacio del Vaticano','Santa María del Fiore'], c:1, exp:'La Creación de Adán forma parte de los frescos del techo de la Capilla Sixtina, encargados por el papa Julio II y pintados por Miguel Ángel entre 1508 y 1512.'},
+      {d:1, tipo:'¿Quién lo esculpió?', texto:'¿Quién esculpió el David conservado en la Galería de la Academia de Florencia?', sub:'Mármol, 1501-1504', wiki:'Michelangelos_David.jpg', credito:'Galería de la Academia, Florencia', opts:['Donatello','Verrocchio','Bernini','Miguel Ángel'], c:3, exp:'El David de Miguel Ángel (1501-1504) es la escultura más emblemática del Renacimiento, con una tensión psicológica y perfección anatómica sin precedentes.'},
+      {d:1, tipo:'¿De qué ciudad es?', texto:'¿En qué ciudad italiana nació el Renacimiento artístico en el siglo XV?', sub:'Cuna del humanismo y del mecenazgo artístico', wiki:'Firenze_from_Piazzale_Michelangelo_in_2019.01.jpg', credito:'Florencia, Italia', opts:['Roma','Venecia','Florencia','Milán'], c:2, exp:'Florencia fue la cuna del Renacimiento gracias al mecenazgo de los Médici y a artistas como Brunelleschi, Donatello, Botticelli, Leonardo y el joven Miguel Ángel.'},
+      {d:2, tipo:'¿Quién lo pintó?', texto:'¿Quién es el autor de La Escuela de Atenas?', sub:'Fresco en la Stanza della Segnatura, Vaticano, 1509-1511', wiki:'Sanzio_01.jpg', credito:'Rafael Sanzio — Museos Vaticanos, Roma', opts:['Leonardo da Vinci','Miguel Ángel','Rafael Sanzio','Sandro Botticelli'], c:2, exp:'La Escuela de Atenas fue pintada por Rafael entre 1509 y 1511 por encargo del papa Julio II. Representa a los grandes filósofos de la Antigüedad, con Platón y Aristóteles al centro.'},
+      {d:2, tipo:'¿Qué representa?', texto:'¿Qué alegoría representa esta célebre obra de Botticelli conservada en los Uffizi?', sub:'Galería Uffizi, Florencia, c. 1482', wiki:'Botticelli-primavera.jpg', credito:'Sandro Botticelli — Galería Uffizi, Florencia', opts:['El nacimiento de Venus','La Primavera','Las bodas de Psique','El rapto de Perséfone'], c:1, exp:'La Primavera de Botticelli (c. 1482) es una alegoría del florecimiento primaveral, con Venus al centro rodeada de las Tres Gracias, Mercurio, Flora, Cloris y Céfiro.'},
+      {d:2, tipo:'¿Quién lo diseñó?', texto:'¿Quién diseñó la cúpula de la Catedral de Santa María del Fiore en Florencia?', sub:'La mayor cúpula de ladrillo jamás construida', wiki:'Cupola_di_santa_maria_del_fiore.jpg', credito:'Catedral de Florencia', opts:['Leon Battista Alberti','Filippo Brunelleschi','Michelozzo','Andrea Palladio'], c:1, exp:'Brunelleschi construyó la cúpula entre 1420 y 1436 sin cimbras de madera, mediante un sistema de doble cúpula con anillos de refuerzo. Fue la mayor hazaña de ingeniería del Renacimiento temprano.'},
+      {d:3, tipo:'¿Cuál NO es de Leonardo?', texto:'¿Cuál de estas obras NO fue pintada por Leonardo da Vinci?', sub:'Identifica la obra que no le pertenece', wiki:null, opts:['La Gioconda','La Última Cena','El nacimiento de Venus','La Virgen de las Rocas'], c:2, exp:'El nacimiento de Venus fue pintada por Sandro Botticelli hacia 1484-1486, no por Leonardo. La Gioconda, La Última Cena y La Virgen de las Rocas sí son de Da Vinci.'},
+      {d:3, tipo:'¿Qué técnica es?', texto:'¿Cómo se llama la técnica de difuminado suave de contornos, característica de Leonardo da Vinci?', sub:'Visible en la Mona Lisa y La Virgen de las Rocas', wiki:null, opts:['Tenebrismo','Sfumato','Chiaroscuro','Grisalla'], c:1, exp:'El sfumato es una técnica desarrollada por Leonardo que consiste en suavizar los contornos mediante transiciones graduales de luz y sombra, sin líneas definidas, creando sensación de atmósfera y profundidad.'},
+      {d:3, tipo:'¿Cuál NO es renacentista?', texto:'¿Cuál de estos artistas NO pertenece al Renacimiento?', sub:'Uno de ellos es de otra época', wiki:null, opts:['Rafael Sanzio','Tiziano Vecellio','Sandro Botticelli','Caravaggio'], c:3, exp:'Caravaggio (1571-1610) fue un pintor del Barroco, no del Renacimiento. Rafael, Tiziano y Botticelli sí son artistas renacentistas de los siglos XV y XVI.'},
+      {d:3, tipo:'¿Quién lo pintó?', texto:'¿Quién pintó Los Desposorios de la Virgen conservado en la Pinacoteca di Brera de Milán?', sub:'Óleo sobre tabla, 1504', wiki:'Raffaello_-_Spozalizio_della_Vergine.jpg', credito:'Rafael Sanzio — Pinacoteca di Brera, Milán', opts:['Perugino','Leonardo da Vinci','Rafael Sanzio','Ghirlandaio'], c:2, exp:'Los Desposorios de la Virgen fue pintado por Rafael en 1504 cuando tenía apenas 21 años, ya superando a su maestro Perugino en composición geométrica y perspectiva.'}
+    ]
+  },
+  {
+    nombre:'Barroco', periodo:'S. XVII — XVIII',
+    preguntas:[
+      {d:1, tipo:'¿Quién lo pintó?', texto:'¿Quién pintó Las Meninas?', sub:'Museo del Prado, Madrid, 1656', wiki:'Las_Meninas_01.jpg', credito:'Diego Velázquez — Museo del Prado', opts:['Francisco de Zurbarán','Bartolomé Murillo','Diego Velázquez','Pedro Pablo Rubens'], c:2, exp:'Las Meninas fue pintada por Diego Velázquez en 1656. Es considerada una de las obras más complejas de la historia de la pintura por su sofisticado juego de perspectivas y miradas.'},
+      {d:1, tipo:'¿Quién lo pintó?', texto:'¿Quién pintó La ronda de noche?', sub:'Rijksmuseum, Ámsterdam, 1642', wiki:'Rembrandt_van_Rijn_-_De_Nachtwacht.jpg', credito:'Rembrandt van Rijn — Rijksmuseum, Ámsterdam', opts:['Johannes Vermeer','Peter Paul Rubens','Frans Hals','Rembrandt van Rijn'], c:3, exp:'La ronda de noche (1642) es el cuadro más famoso del Rijksmuseum y un hito del Barroco holandés, destacado por su composición dinámica y el dramático uso de la luz.'},
+      {d:1, tipo:'¿De qué estilo es?', texto:'¿A qué estilo artístico pertenece La joven de la perla de Vermeer?', sub:'Pintor neerlandés, 1632-1675', wiki:'Girl_with_a_Pearl_Earring.jpg', credito:'Johannes Vermeer — Mauritshuis, La Haya', opts:['Barroco flamenco','Barroco holandés','Rococó','Manierismo'], c:1, exp:'Vermeer pertenece al Barroco holandés o Siglo de Oro neerlandés. La joven de la perla (c. 1665) destaca por la delicadeza de la luz y la intimidad de la escena, rasgos propios de la escuela holandesa del XVII.'},
+      {d:2, tipo:'¿Qué técnica es?', texto:'¿Cómo se llama el efecto de contraste extremo entre luz y sombra utilizado por Caravaggio?', sub:'Técnica muy característica del Barroco italiano', wiki:'The_Calling_of_Saint_Matthew_by_Caravaggio.jpg', credito:'Caravaggio — San Luigi dei Francesi, Roma', opts:['Sfumato','Tenebrismo','Pointillisme','Grisalla'], c:1, exp:'El tenebrismo es una variante extrema del chiaroscuro desarrollada por Caravaggio: las figuras emergen dramáticamente de un fondo oscuro gracias a un foco de luz potente y dirigido.'},
+      {d:2, tipo:'¿Quién lo esculpió?', texto:'¿Quién esculpió El éxtasis de Santa Teresa?', sub:'Capilla Cornaro, Santa Maria della Vittoria, Roma, 1647-1652', wiki:'Ecstasy_of_Saint_Teresa_2015.jpg', credito:'Gian Lorenzo Bernini — Roma', opts:['Francesco Borromini','Gian Lorenzo Bernini','Alessandro Algardi','Pietro da Cortona'], c:1, exp:'El éxtasis de Santa Teresa es la obra cumbre de Bernini (1647-52). Combina arquitectura, escultura y luz natural en un espectáculo teatral total, representando el momento místico descrito por la santa.'},
+      {d:2, tipo:'¿De qué país es?', texto:'¿En qué región se desarrolló el Barroco flamenco de Rubens y Van Dyck?', sub:'Gran centro artístico del siglo XVII', wiki:null, opts:['Holanda','España','Flandes (Países Bajos españoles)','Francia'], c:2, exp:'El Barroco flamenco se desarrolló en Flandes (actuales Países Bajos del Sur / Bélgica), bajo dominio español. Amberes era su capital artística y Rubens su figura más destacada.'},
+      {d:3, tipo:'¿Qué representa?', texto:'¿Qué escena bíblica representa esta obra de Artemisia Gentileschi?', sub:'Uffizi, Florencia, c. 1614-1620', wiki:'Artemisia_Gentileschi_-_Judith_Beheading_Holofernes_-_WGA8563.jpg', credito:'Artemisia Gentileschi — Galería Uffizi, Florencia', opts:['Salomé con la cabeza del Bautista','Judith decapitando a Holofernes','Dalila cortando el cabello a Sansón','Esther ante el rey Asuero'], c:1, exp:'Artemisia Gentileschi pintó Judith decapitando a Holofernes hacia 1614-1620. Es su obra más conocida, de enorme fuerza dramática, y una de las pinturas más poderosas del Barroco italiano.'},
+      {d:3, tipo:'¿Cuál NO es barroca?', texto:'¿Cuál de estas pinturas NO pertenece al periodo Barroco?', sub:'Identifica la obra fuera de época', wiki:null, opts:['La ronda de noche — Rembrandt','La rendición de Breda — Velázquez','La Primavera — Botticelli','Judith — Artemisia Gentileschi'], c:2, exp:'La Primavera de Botticelli (c. 1482) es una obra del Renacimiento temprano. Las demás son barrocas: Rembrandt (1642), Velázquez (1635) y Artemisia Gentileschi (c. 1620).'},
+      {d:3, tipo:'¿Quién lo diseñó?', texto:'¿Quién diseñó la columnata de la Plaza de San Pedro del Vaticano?', sub:'Roma, 1656-1667', wiki:'Colonnade_of_St_Peters_Basilica_04.jpg', credito:'Gian Lorenzo Bernini — Ciudad del Vaticano', opts:['Francesco Borromini','Carlo Maderno','Gian Lorenzo Bernini','Miguel Ángel'], c:2, exp:'La columnata de la Plaza de San Pedro fue diseñada por Bernini entre 1656 y 1667. Las dos alas semicirculares con 284 columnas dóricas forman un gran abrazo que simboliza la acogida de la Iglesia.'},
+      {d:3, tipo:'¿Quién lo pintó?', texto:'¿Quién pintó el techo de la Galería Farnese en Roma, considerado la obra maestra de la pintura decorativa barroca?', sub:'Roma, 1597-1608', wiki:'Annibale_Carracci_-_Loves_of_the_Gods_Farnese.jpg', credito:'Annibale Carracci — Galería Farnese, Roma', opts:['Pietro da Cortona','Caravaggio','Annibale Carracci','Giovanni Battista Tiepolo'], c:2, exp:'Annibale Carracci pintó el techo de la Galería Farnese entre 1597 y 1608, con escenas de los amores de los dioses inspiradas en las Metamorfosis de Ovidio.'}
+    ]
+  }
+];
+
+let salaIdx=0, qIdx=0, salaPts=0, totalPts=0, totalTests=0, totalCorr=0, totalQ=0, respondida=false, sala=null;
+
+function updateStats(){
+  document.getElementById('stat-pts').textContent=totalPts;
+  document.getElementById('stat-tests').textContent=totalTests;
+  document.getElementById('stat-pct').textContent=totalQ>0?Math.round(totalCorr/totalQ*100)+'%':'—';
+  document.getElementById('my-rank-pts').textContent=totalPts+' pts';
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function goHome(){updateStats();show('home');}
+
+function loadWikiImage(filename, imgEl, wrapEl, phEl){
+  if(!filename){imgEl.style.display='none';wrapEl.style.display='none';phEl.style.display='none';return;}
+  wrapEl.style.display='block';
+  phEl.style.display='none';
+  imgEl.classList.add('loading');
+  const encoded=encodeURIComponent(filename.replace(/ /g,'_'));
+  const url=`https://en.wikipedia.org/w/api.php?action=query&titles=File:${encoded}&prop=imageinfo&iiprop=url&format=json&origin=*`;
+  fetch(url)
+    .then(r=>r.json())
+    .then(data=>{
+      const pages=data.query.pages;
+      const page=pages[Object.keys(pages)[0]];
+      if(page.imageinfo&&page.imageinfo[0]){
+        imgEl.src=page.imageinfo[0].url;
+        imgEl.onload=()=>imgEl.classList.remove('loading');
+        imgEl.onerror=()=>{wrapEl.style.display='none';};
+      } else {
+        wrapEl.style.display='none';
+      }
+    })
+    .catch(()=>{wrapEl.style.display='none';});
+}
+
+function startSala(idx){
+  salaIdx=idx; qIdx=0; salaPts=0; respondida=false;
+  sala=salas[idx];
+  sala.preguntas.sort((a,b)=>a.d-b.d);
+  document.getElementById('q-sala-title').textContent=sala.nombre;
+  document.getElementById('q-sala-period').textContent=sala.periodo;
+  renderQ(); show('quiz');
+}
+
+function renderQ(){
+  const q=sala.preguntas[qIdx];
+  const total=sala.preguntas.length;
+  respondida=false;
+  document.getElementById('q-prog').style.width=(qIdx/total*100)+'%';
+  document.getElementById('q-num').textContent='Pregunta '+(qIdx+1)+' de '+total;
+  const diffEl=document.getElementById('q-diff');
+  diffEl.textContent=DIFF[q.d];
+  diffEl.className='diff-badge '+DIFF_CLASS[q.d];
+  document.getElementById('q-pts').textContent=salaPts+' pts';
+  document.getElementById('q-tipo').textContent=q.tipo;
+  document.getElementById('q-text').textContent=q.texto;
+  document.getElementById('q-sub').textContent=q.sub||'';
+
+  const imgEl=document.getElementById('q-img');
+  const wrapEl=document.getElementById('q-img-wrap');
+  const phEl=document.getElementById('q-img-ph');
+  const crEl=document.getElementById('q-credit');
+  loadWikiImage(q.wiki, imgEl, wrapEl, phEl);
+  if(q.credito&&q.wiki){crEl.textContent=q.credito;crEl.style.display='block';}
+  else{crEl.style.display='none';}
+
+  const optsEl=document.getElementById('opts');
+  optsEl.innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('');
+  optsEl.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      if(respondida)return;
+      respondida=true;
+      const i=parseInt(this.dataset.i);
+      const ok=i===q.c;
+      if(ok){salaPts+=20;totalCorr++;}
+      totalQ++;
+      optsEl.querySelectorAll('.opt').forEach((b,idx)=>{
+        b.disabled=true;
+        if(idx===q.c)b.classList.add('correct');
+        else if(idx===i&&!ok)b.classList.add('wrong');
+      });
+      document.getElementById('q-pts').textContent=salaPts+' pts';
+      const fb=document.getElementById('feedback');
+      fb.className='feedback-box '+(ok?'correct':'wrong');
+      fb.innerHTML=`<strong>${ok?'¡Correcto! +20 pts':'Incorrecto.'}</strong>${q.exp}`;
+      const nb=document.getElementById('next-btn');
+      nb.disabled=false;
+      nb.textContent=qIdx<total-1?'Siguiente →':'Ver resultado';
+    });
+  });
+  document.getElementById('feedback').className='feedback-box';
+  const nb=document.getElementById('next-btn');
+  nb.disabled=true;
+  nb.textContent=qIdx<total-1?'Siguiente →':'Ver resultado';
+}
+
+function nextQ(){
+  if(!respondida)return;
+  qIdx++;
+  if(qIdx>=sala.preguntas.length){
+    totalPts+=salaPts;totalTests++;
+    const pct=Math.round(salaPts/(sala.preguntas.length*20)*100);
+    document.getElementById('r-sala').textContent=sala.nombre.toUpperCase();
+    document.getElementById('r-score').textContent=salaPts;
+    document.getElementById('r-total').textContent='de '+(sala.preguntas.length*20)+' puntos posibles — '+pct+'% de aciertos';
+    document.getElementById('r-msg').textContent=pct>=80?'Excelente. Dominas esta época.':pct>=50?'Buen trabajo. Sigue explorando.':'Sigue practicando. El arte se aprende despacio.';
+    updateStats();show('result');
+  } else {
+    respondida=false;renderQ();
+  }
+}
+function replaySala(){startSala(salaIdx);}
+</script>
+</body>
+</html>
